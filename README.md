@@ -1,5 +1,21 @@
 # Noah
 
+[Explore the Hurricane Helene replay](https://mbaizhakyp.github.io/noah/) · [Captioned walkthrough](replay/demo.mp4)
+
+The 8 AM EDT forecast on September 26 projected a 10 PM flood-stage crossing at Peachtree Creek. The gauge crossed at 9:15 PM, 45 minutes earlier. A separate street comparison at Windsor Parkway uses an approximate closure time. Neither comparison establishes regional accuracy. This archive is for historical analysis only.
+
+```mermaid
+flowchart LR
+    N[NOAA streamflow] --> P[Python threshold model]
+    H[HAND terrain and roads] --> P
+    P --> A[Hourly GeoJSON]
+    A --> R[Routing and alerts]
+    A --> B[Static replay]
+    G[USGS gauge and street reports] --> B
+```
+
+Rebuild the map with `python3 scripts/build_replay.py` using Python 3.9+ and open `replay/index.html`. The map uses the archived 12Z cycle and cumulative first crossings. No live services are required.
+
 **Know before the water does.**
 
 Noah tells you which roads will flood, and when, before the water gets there: street by street, up to 18 hours ahead, by text. It routes you around flooded roads, tells you when to leave, and texts you first when a road you use is about to go under. Cities and businesses get the same forecast as an operations board: who gets cut off, why a road floods, what to fix first.
