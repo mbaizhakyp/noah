@@ -1,6 +1,14 @@
 # Noah
 
+Noah models when rising streams could affect Atlanta roads. The interactive archive lets you compare one forecast with observations during Hurricane Helene. **Historical research only. Never use the replay to plan travel.**
+
 [Explore the Hurricane Helene replay](https://mbaizhakyp.github.io/noah/) · [Captioned walkthrough](replay/demo.mp4)
+
+![Atlanta road segments at 10 PM with the Peachtree Creek forecast and observed crossing side by side](replay/helene.png)
+
+## Read the replay
+
+Move the slider from **8 AM to 10 PM EDT** on September 26, 2024. The map accumulates road segments by their first modeled threshold crossing. The count answers “How many segments have been flagged by this hour?” It cannot tell you how many roads were closed at that instant.
 
 The 8 AM EDT forecast on September 26 projected a 10 PM flood-stage crossing at Peachtree Creek. The gauge crossed at 9:15 PM, 45 minutes earlier. A separate street comparison at Windsor Parkway uses an approximate closure time. Neither comparison establishes regional accuracy. This archive is for historical analysis only.
 
@@ -16,9 +24,9 @@ flowchart LR
 
 Rebuild the map with `python3 scripts/build_replay.py` using Python 3.9+ and open `replay/index.html`. The map uses the archived 12Z cycle and cumulative first crossings. No live services are required.
 
-**Know before the water does.**
+## The hackathon prototype
 
-Noah tells you which roads will flood, and when, before the water gets there: street by street, up to 18 hours ahead, by text. It routes you around flooded roads, tells you when to leave, and texts you first when a road you use is about to go under. Cities and businesses get the same forecast as an operations board: who gets cut off, why a road floods, what to fix first.
+The prototype uses the forecast to answer different questions for drivers and dispatchers. A driver can ask about a commute by text. A dispatcher can look for facilities cut off from the road network. These features require the application services described below. The public replay runs independently.
 
 > Built at Hacklanta 2026 (Oct 9–11, Georgia State University) · Track: **Social Good** · Side challenge: **Photon (Agents in iMessage)**
 
@@ -34,7 +42,7 @@ More than half of flood drownings happen in a vehicle (CDC figure used by NWS "T
 
 Noah never says a road is "safe", "clear" or "passable". Uncertain counts as impassable, every answer says it is not a safety guarantee, and it points to 911.
 
-## Proof
+## Recorded comparisons
 - **Hurricane Helene (Sep 26, 2024), recorded:** NOAA's 8 AM forecast gave **13.2 h** of warning before Peachtree Creek reached flood stage (9:15 PM). Noah flagged Windsor Parkway from 10 PM; the city closed it about 10:15 PM (Appen Media, 11Alive).
 - **Hurricane Isaias (Oct 9–10, 2026), live:** Noah ran all weekend. The run it had at 11:50 PM Friday called Saturday's peaks on Peachtree Creek (−12%, 10.9 h ahead), the Chattahoochee (−8%, 13.2 h) and Nancy Creek (+9%, 10.7 h). South Fork Peachtree Creek was under-forecast (−78%). 9 of 11 watched routes were warned ahead. Data: `web/data/isaias_validation.json`, `web/data/route_watch.json`.
 
@@ -46,16 +54,18 @@ Noah never says a road is "safe", "clear" or "passable". Uncertain counts as imp
 5. **Live checks:** NWS warnings, traffic incidents, rain gauges and traffic cameras (a camera counts only when water shows in two AI checks).
 6. **Delivery:** an Azure OpenAI tool-calling agent (`check_route`, `check_area`, `remember_place`) behind `POST /chat`, reached over iMessage through Photon Spectrum (`bot/`, `spectrum-ts`). A route watch texts on change.
 
-Details: `docs/02-ARCHITECTURE.md`.
+[Architecture notes](docs/02-ARCHITECTURE.md)
 
 ## Run it
+
+After setup, run the API, forecast loop, alert loop and relay in separate terminals from the repository root. Run tests separately.
 ```bash
 uv sync
 cp .env.example .env                                         # add your own keys
 uv run uvicorn noah.api.app:app --port 8000                  # API + web pages
 uv run python -m noah.pipeline.live --every 900 --keep 48    # live forecast loop
 uv run python -m noah.pipeline.route_watch --every 300       # route alerts
-cd bot && npm install && npm start                           # iMessage relay
+(cd bot && npm install && npm start)                           # iMessage relay
 scripts/demo_mode.sh                                         # Helene replay on :8100
 uv run pytest && (cd bot && npm test)                        # tests
 ```
