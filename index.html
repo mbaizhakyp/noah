@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Noah • Hurricane Helene replay</title>
+<style>
+*{box-sizing:border-box}body{background:#07191e;color:#f1f6ef;margin:0;font:16px/1.45 system-ui}main{width:min(1160px,92%);margin:auto}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header{padding:20px 0;border-bottom:1px solid #345054}header b{font-size:25px;letter-spacing:-1px}small,label,nav,a,.tag{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:#85e9cd}a{color:#94e9da}h1{font-size:clamp(30px,4vw,55px);line-height:1.1;margin:18px 0 9px;letter-spacing:-.05em}h2{font-size:23px;letter-spacing:-.03em;margin:6px 0}p{color:#bed1d0;margin:5px 0 15px}section{display:grid;grid-template-columns:1.25fr 1fr;border:1px solid #345054;border-radius:16px;overflow:hidden}.map{background:radial-gradient(ellipse at center,#12353e,#09232a);position:relative;min-height:420px}canvas{width:100%;height:100%;position:absolute;object-fit:contain}.key{position:absolute;bottom:10px;left:12px;font-size:13px;background:#081d21ed;border-radius:6px;padding:8px 12px}.side{background:#10272c;padding:24px}strong{color:#ffae82}em{font-style:normal;color:#ffe490}output{font:600 32px ui-monospace,monospace;letter-spacing:-.05em}button{cursor:pointer;font:600 15px system-ui;border:0;border-radius:40px;color:#072227;background:#89eccf;padding:10px 22px}input{accent-color:#88e5cd;width:100%;margin:14px 0}hr{border:0;border-top:1px solid #345054;margin:16px 0}.bar{height:8px;border-radius:8px;background:#355058;margin:7px 0 12px}.bar div{height:100%;border-radius:inherit;background:#89eccf}.note{font-size:14px}article{padding:25px 0;border-bottom:1px solid #345054}article p{max-width:80ch}footer{padding:25px 0 50px}.flow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:15px 0}.flow span{padding:14px;border:1px solid #476167;border-radius:10px}#count{font-size:23px}summary{cursor:pointer} @media(max-width:760px){section{grid-template-columns:1fr}.map{min-height:300px}.side{padding:16px}header{flex-wrap:wrap}nav{font-size:10px}output{font-size:24px}.flow{flex-direction:column;align-items:start}.flow b{transform:rotate(90deg)}}
+</style>
+<main><header><b>≈ Noah</b><nav>Historical replay · Atlanta, GA</nav><a href="https://github.com/mbaizhakyp/noah">Source ↗</a></header>
+<h1>Before Helene reached Atlanta</h1><p>September 26–27, 2024 · Explore the 8 AM EDT forecast. Historical research only. Never use this replay for travel decisions.</p>
+<section><div class="map"><canvas width="1600" height="1500" aria-label="North Atlanta area stream network and modeled road segments"></canvas><div class="key"><strong>● Flood threshold</strong>　<em>● Uncertain</em>　<span style="color:#6cbad1">━ Stream</span></div></div>
+<div class="side"><label for="hour">Forecast time · EDT</label><div class="row"><output id="clock"></output><button id="play">Play</button></div>
+<input type="range" id="hour" min="0" max="18" value="14"><div class="row"><small>8 AM · Sep 26</small><small>2 AM · Sep 27</small></div>
+<hr><div class="row"><strong id="count"></strong><em id="uncertain"></em></div><p class="note">Road segments by first modeled threshold crossing. Counts accumulate through the selected hour.</p>
+<hr><small>Peachtree Creek · USGS 02336300</small><h2>When did the creek reach 17 ft?</h2>
+<div class="row">Forecast <b>10:00 PM EDT</b></div><div class="bar"><div style="width:100%;background:#ffae82"></div></div>
+<div class="row">Observed <b>9:15 PM EDT</b></div><div class="bar"><div style="width:94.64%"></div></div>
+<p class="note">The forecast was 45 minutes late. The first warning came 13 hours and 15 minutes before the observed crossing. Both bars start at 8 AM EDT.</p>
+</div></section>
+<details style="padding-top:20px"><summary>Watch the 90-second walkthrough</summary><video controls playsinline preload="none" style="width:100%" src="demo.mp4" aria-label="Captioned historical replay walkthrough"></video></details><article id="evidence"><small>Field check · Windsor Parkway</small><h2>How close was the road forecast?</h2><p>Noah flagged uncertainty at 8 PM EDT and forecast flooding at 10 PM. The city reported the bridge closure around 10:15 PM. A closure documents an operational decision. It cannot establish exactly when water reached the road.</p><a id="source">Read the local report ↗</a></article>
+<article id="system"><small>System architecture</small><h2>From streamflow to a street warning</h2><div class="flow"><span>NOAA NWM<br>Hourly discharge</span><b>→</b><span>HAND terrain<br>Road thresholds</span><b>→</b><span>Python pipeline<br>Crossing times</span><b>→</b><span>GeoJSON archive<br>Replay map</span></div>
+<p>The live system also feeds routing, the operations console and message alerts. This replay reads a fixed archive and makes no live predictions.</p></article>
+<article><small>Limits</small><h2>What the map leaves out</h2><p>Yellow marks segments that reached the uncertainty threshold only so far. Unmarked roads have no displayed warning and may still be dangerous. The model approximates river flooding and may miss drainage failures, surface runoff and local obstructions. A single gauge and two street reports cannot establish citywide accuracy.</p><p>In a separate storm, the model underpredicted the South Fork Peachtree Creek peak by 78%. See the <a href="https://github.com/mbaizhakyp/noah/blob/main/web/data/isaias_validation.json">archived comparison</a>.</p></article>
+<footer><a href="https://github.com/mbaizhakyp/noah/blob/main/web/data/validation.json">Validation data ↗</a> · <a href="https://github.com/mbaizhakyp/noah/blob/main/docs/07-DATA_SOURCES.md">Map sources ↗</a> · Road data © OpenStreetMap contributors</footer></main>
+<script src="archive.js"></script><script>
+const el=id=>document.getElementById(id),ctx=document.querySelector('canvas').getContext('2d'),slider=el('hour')
+ctx.scale(2,2);ctx.lineCap='round'
+function draw(line,color,width){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();for(const p of line)ctx.lineTo(...p);ctx.stroke()}
+function render(){
+ const h=+slider.value,t=(8+h)%24
+ el('clock').textContent=(t%12||12)+':00 '+(t<12?'AM':'PM')
+ slider.setAttribute('aria-valuetext',el('clock').textContent+' EDT')
+ ctx.clearRect(0,0,800,750)
+ for(const line of archive.streams)draw(line,'#357287',1.4)
+ let f=0,u=0
+ for(const [a,b,line] of archive.roads){
+ if(b!==null&&b<=h){draw(line,'#ff9160',4);f++}
+ else if(a!==null&&a<=h){draw(line,'#ffe490',3);u++}
+ }
+ el('count').textContent=f.toLocaleString('en-US')+' flagged'
+ el('uncertain').textContent=u.toLocaleString('en-US')+' uncertain'
+}
+let timer
+function stop(){clearInterval(timer);timer=null;el('play').textContent='Play'}
+slider.oninput=()=>{stop();render()}
+el('play').onclick=()=>{if(timer)return stop();if(+slider.value===18)slider.value=0;render();el('play').textContent='Pause';timer=setInterval(()=>{slider.stepUp();render();if(+slider.value===18)stop()},800)}
+el('source').href=archive.validation.streets[0].source_urls[0];render()
+</script></html>
